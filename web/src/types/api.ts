@@ -24,7 +24,130 @@ export type ComplaintEventType =
   | "STAFF_REASSIGNED"
   | "RESOLUTION_SUBMITTED"
   | "COMPLAINT_REOPENED"
-  | "COMPLAINT_REJECTED";
+  | "COMPLAINT_REJECTED"
+  | "SLA_ESCALATED";
+
+export type SlaState =
+  | "ON_TRACK"
+  | "APPROACHING_DEADLINE"
+  | "OVERDUE"
+  | "MET"
+  | "BREACHED_RESOLVED"
+  | "EXEMPT";
+
+export type NotificationKind =
+  | "COMPLAINT_SUBMITTED"
+  | "STATUS_UPDATED"
+  | "COMPLAINT_RESOLVED"
+  | "COMPLAINT_REJECTED"
+  | "STAFF_ASSIGNED"
+  | "SLA_APPROACHING"
+  | "SLA_BREACHED";
+
+export interface ComplaintSlaInfo {
+  sla_status: SlaState;
+  response_due_at: string | null;
+  resolution_due_at: string | null;
+  first_responded_at: string | null;
+  is_overdue: boolean;
+  remaining_hours: number | null;
+  overdue_hours: number | null;
+  escalation_level: number;
+}
+
+export interface ComplaintEscalation {
+  id: string;
+  from_level: number;
+  to_level: number;
+  escalated_to_role: UserRole;
+  reason: string;
+  created_at: string;
+}
+
+export interface SlaEvaluationReport {
+  evaluated_count: number;
+  approaching_flagged: number;
+  level1_escalations: number;
+  level2_escalations: number;
+}
+
+export interface NotificationItem {
+  id: string;
+  complaint_id: string | null;
+  kind: NotificationKind;
+  title: string;
+  message: string;
+  is_read: boolean;
+  read_at: string | null;
+  email_sent: boolean;
+  created_at: string;
+}
+
+export interface NotificationList {
+  unread_count: number;
+  items: NotificationItem[];
+}
+
+export interface AdminDepartment {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminCategory {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  default_department: DepartmentBrief;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminUser {
+  id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  role: UserRole;
+  department: DepartmentBrief | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminSlaRule {
+  id: string;
+  name: string;
+  category_id: string | null;
+  department_id: string | null;
+  category: CategoryBrief | null;
+  department: DepartmentBrief | null;
+  response_target_hours: number;
+  resolution_target_hours: number;
+  approaching_threshold_pct: number;
+  escalate_to_supervisor: boolean;
+  escalate_to_official_after_hours: number | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface AdminAuditLogEntry {
+  id: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  summary: string;
+  metadata_json: Record<string, unknown> | null;
+  actor: ActorBrief | null;
+  created_at: string;
+}
 
 export interface DepartmentBrief {
   id: string;
@@ -128,6 +251,7 @@ export interface PublicComplaintSummary {
   address_landmark: string | null;
   thumbnail_url: string | null;
   elapsed_hours: number;
+  sla: ComplaintSlaInfo;
   created_at: string;
   updated_at: string;
   resolved_at: string | null;
@@ -155,6 +279,7 @@ export interface PublicComplaintDetail {
   resolution_notes: string | null;
   resolved_at: string | null;
   elapsed_hours: number;
+  sla: ComplaintSlaInfo;
   media_items: ComplaintMedia[];
   events: ComplaintEventPublic[];
   created_at: string;
@@ -172,6 +297,7 @@ export interface CitizenComplaintSummary {
   longitude: number;
   address_landmark: string | null;
   thumbnail_url: string | null;
+  sla: ComplaintSlaInfo;
   created_at: string;
   updated_at: string;
   resolved_at: string | null;
@@ -191,6 +317,8 @@ export interface CitizenComplaintDetail {
   rejection_reason: string | null;
   resolution_notes: string | null;
   resolved_at: string | null;
+  sla: ComplaintSlaInfo;
+  escalations: ComplaintEscalation[];
   media_items: ComplaintMedia[];
   events: ComplaintEventPublic[];
   created_at: string;
@@ -209,6 +337,7 @@ export interface StaffComplaintSummary {
   longitude: number;
   address_landmark: string | null;
   thumbnail_url: string | null;
+  sla: ComplaintSlaInfo;
   created_at: string;
   updated_at: string;
   resolved_at: string | null;
@@ -230,6 +359,8 @@ export interface StaffComplaintDetail {
   rejection_reason: string | null;
   resolution_notes: string | null;
   resolved_at: string | null;
+  sla: ComplaintSlaInfo;
+  escalations: ComplaintEscalation[];
   media_items: ComplaintMedia[];
   assignments: ComplaintAssignment[];
   events: ComplaintEventStaff[];

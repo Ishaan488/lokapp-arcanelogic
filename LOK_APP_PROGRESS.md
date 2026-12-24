@@ -21,7 +21,7 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 ## Release Summary
 
 - [x] **v0.1 — The Core Spine** *(Report-to-Resolution MVP: Backend + Web)*
-- [ ] **v0.2 — Governance, SLAs, Notifications & Admin Operations**
+- [x] **v0.2 — Governance, SLAs, Notifications & Admin Operations**
 - [ ] **v0.3 — Intelligence Layer** *(Duplicate Detection + Assistive AI)*
 - [ ] **v0.4 — Strategic Layer** *(Analytics & Geospatial Hotspots)*
 - [ ] **v0.5 — Citizen Android Application**
@@ -86,17 +86,17 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 - [x] Notify citizens on complaint submission, status changes, resolution, and rejection (`FR-09.1`–`FR-09.3`)
 - [x] Notify municipal staff on new assignments (`FR-09.4`)
 - [x] Notify supervisors on approaching deadlines and SLA breaches (`FR-07.6`, `FR-09.5`)
-- [ ] Web in-app notification center + email delivery integration
+- [x] Web in-app notification center + email delivery integration
 
 ### 3. Department & Administrative Management (`FR-12`)
-- [ ] Admin CRUD for departments (`FR-12.1`)
-- [ ] Admin management for municipal staff accounts, roles, and permissions (`FR-12.2`, `FR-12.3`)
-- [ ] Admin configuration for issue categories and category-to-department mappings (`FR-12.4`, `FR-12.5`)
-- [ ] Admin configuration UI/APIs for SLA targets and escalation rules (`FR-12.6`)
-- [ ] Administrative activity audit logging and log viewer (`FR-12.7`, `NFR-07`)
+- [x] Admin CRUD for departments (`FR-12.1`)
+- [x] Admin management for municipal staff accounts, roles, and permissions (`FR-12.2`, `FR-12.3`)
+- [x] Admin configuration for issue categories and category-to-department mappings (`FR-12.4`, `FR-12.5`)
+- [x] Admin configuration UI/APIs for SLA targets and escalation rules (`FR-12.6`)
+- [x] Administrative activity audit logging and log viewer (`FR-12.7`, `NFR-07`)
 
 ### 4. v0.2 Working Verification
-- [ ] End-to-end flow verified: Admin updates SLA/mapping rule -> new complaint receives deadline -> overdue complaint escalates automatically and notifies supervisor & citizen
+- [x] End-to-end flow verified: Admin updates SLA/mapping rule -> new complaint receives deadline -> overdue complaint escalates automatically and notifies supervisor & citizen
 
 ---
 

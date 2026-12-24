@@ -18,6 +18,7 @@ We build LOK App iteratively in **5 working versions (`v0.1` → `v0.5`)**. Ever
 8. **[docs/06-web-app-and-running-v0.1.md](./docs/06-web-app-and-running-v0.1.md)** — Plain-English guide to the React web app, starting both servers, and walking through the complete `v0.1` demo flow.
 9. **[docs/07-sla-escalations-and-notifications.md](./docs/07-sla-escalations-and-notifications.md)** — Plain-English guide to configurable SLA rules, automatic Level 1/Level 2 escalations, and in-app/email notifications (`v0.2`).
 10. **[docs/07-schema-v0.2.dbml](./docs/07-schema-v0.2.dbml)** — Updated 11-table DBML schema file for `v0.2` (visualize in [dbdiagram.io](https://dbdiagram.io/d)).
+11. **[docs/08-admin-governance-and-v0.2-ui.md](./docs/08-admin-governance-and-v0.2-ui.md)** — Plain-English guide to the Admin Console (`/admin`), Notification Bell, SLA badges, and administrative audit logs.
 
 ---
 

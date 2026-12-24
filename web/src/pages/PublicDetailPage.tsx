@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Clock, MapPin, ShieldCheck } from "lucide-react";
 import { CivicMap } from "../components/CivicMap";
+import { SlaBadge } from "../components/SlaBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import { Timeline } from "../components/Timeline";
 import { apiRequest } from "../lib/api";
@@ -71,6 +72,7 @@ export function PublicDetailPage() {
               {complaint.tracking_code}
             </span>
             <StatusBadge status={complaint.status} />
+            <SlaBadge sla={complaint.sla} />
           </div>
           <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-600">
             <Clock className="h-4 w-4 text-slate-400" />
@@ -90,6 +92,11 @@ export function PublicDetailPage() {
           <span>
             <strong>Reported:</strong> {formatDateTime(complaint.created_at)}
           </span>
+          {complaint.sla.resolution_due_at && (
+            <span>
+              <strong>Target Due:</strong> {formatDateTime(complaint.sla.resolution_due_at)}
+            </span>
+          )}
         </div>
 
         <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">

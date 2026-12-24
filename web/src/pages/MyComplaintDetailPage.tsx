@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, MapPin, RotateCcw } from "lucide-react";
 import { CivicMap } from "../components/CivicMap";
+import { SlaBadge } from "../components/SlaBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import { Timeline } from "../components/Timeline";
 import { apiRequest } from "../lib/api";
@@ -100,11 +101,12 @@ export function MyComplaintDetailPage() {
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
             <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-bold text-slate-700">
               {complaint.tracking_code}
             </span>
             <StatusBadge status={complaint.status} />
+            <SlaBadge sla={complaint.sla} />
           </div>
 
           {complaint.status === "RESOLVED" && (
@@ -130,6 +132,11 @@ export function MyComplaintDetailPage() {
           <span>
             <strong>Submitted:</strong> {formatDateTime(complaint.created_at)}
           </span>
+          {complaint.sla.resolution_due_at && (
+            <span>
+              <strong>Target Due:</strong> {formatDateTime(complaint.sla.resolution_due_at)}
+            </span>
+          )}
         </div>
 
         <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-700">

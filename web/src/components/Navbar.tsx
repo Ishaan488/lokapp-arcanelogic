@@ -1,7 +1,8 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { LogOut, MapPin, PlusCircle, ShieldCheck, User as UserIcon } from "lucide-react";
+import { LogOut, MapPin, PlusCircle, Settings, ShieldCheck, User as UserIcon } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { isMunicipalRole, ROLE_LABELS } from "../lib/status";
+import { NotificationBell } from "./NotificationBell";
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -88,6 +89,14 @@ export function Navbar() {
                   Department Portal
                 </span>
               </Link>
+              {user.role === "MUNICIPAL_ADMIN" && (
+                <Link to="/admin" className={linkClass("/admin")}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Settings className="h-4 w-4" />
+                    Admin Console
+                  </span>
+                </Link>
+              )}
               <Link to="/profile" className={linkClass("/profile")}>
                 Profile
               </Link>
@@ -112,6 +121,8 @@ export function Navbar() {
               </span>
             </>
           )}
+
+          {user && <NotificationBell />}
 
           {user && (
             <button

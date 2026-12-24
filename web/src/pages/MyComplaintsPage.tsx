@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { MapPin, PlusCircle } from "lucide-react";
+import { SlaBadge } from "../components/SlaBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import { apiRequest } from "../lib/api";
 import { ALL_STATUSES, formatDateTime, STATUS_META } from "../lib/status";
@@ -119,6 +120,7 @@ export function MyComplaintsPage() {
                       {item.tracking_code}
                     </span>
                     <StatusBadge status={item.status} />
+                    <SlaBadge sla={item.sla} />
                   </div>
                   <h3 className="mt-1 text-base font-semibold text-slate-900">{item.title}</h3>
                   <p className="mt-0.5 text-xs text-slate-500">

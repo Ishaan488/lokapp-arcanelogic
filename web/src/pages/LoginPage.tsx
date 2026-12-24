@@ -29,7 +29,9 @@ export function LoginPage() {
     setError(null);
     try {
       const user = await login(email, password);
-      if (isMunicipalRole(user.role)) {
+      if (user.role === "MUNICIPAL_ADMIN") {
+        navigate("/admin");
+      } else if (isMunicipalRole(user.role)) {
         navigate("/portal");
       } else if (user.role === "CITIZEN") {
         navigate("/my/complaints");

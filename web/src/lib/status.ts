@@ -1,4 +1,9 @@
-import type { ComplaintEventType, ComplaintStatus, UserRole } from "../types/api";
+import type {
+  ComplaintEventType,
+  ComplaintStatus,
+  SlaState,
+  UserRole,
+} from "../types/api";
 
 export const ALL_STATUSES: ComplaintStatus[] = [
   "SUBMITTED",
@@ -68,6 +73,34 @@ export const EVENT_LABELS: Record<ComplaintEventType, string> = {
   RESOLUTION_SUBMITTED: "Resolution Submitted",
   COMPLAINT_REOPENED: "Complaint Reopened",
   COMPLAINT_REJECTED: "Complaint Rejected",
+  SLA_ESCALATED: "SLA Escalated",
+};
+
+export const SLA_META: Record<SlaState, { label: string; badgeClass: string }> = {
+  ON_TRACK: {
+    label: "On Track",
+    badgeClass: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  },
+  APPROACHING_DEADLINE: {
+    label: "Approaching SLA",
+    badgeClass: "bg-amber-50 text-amber-800 ring-amber-300",
+  },
+  OVERDUE: {
+    label: "SLA Overdue",
+    badgeClass: "bg-rose-50 text-rose-700 ring-rose-300",
+  },
+  MET: {
+    label: "Within SLA",
+    badgeClass: "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  },
+  BREACHED_RESOLVED: {
+    label: "Resolved Late",
+    badgeClass: "bg-orange-50 text-orange-800 ring-orange-200",
+  },
+  EXEMPT: {
+    label: "No SLA",
+    badgeClass: "bg-slate-100 text-slate-500 ring-slate-200",
+  },
 };
 
 export function formatDateTime(iso: string): string {

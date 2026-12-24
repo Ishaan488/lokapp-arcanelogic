@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.routes import (
+    admin,
     auth,
     categories,
     complaints,
@@ -22,3 +23,4 @@ api_router.include_router(staff_complaints.router)
 api_router.include_router(public.router)
 api_router.include_router(notifications.router)
 api_router.include_router(sla.router)
+api_router.include_router(admin.router)

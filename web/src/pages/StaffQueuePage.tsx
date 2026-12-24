@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
+import { RefreshCw, ShieldCheck } from "lucide-react";
+import { SlaBadge } from "../components/SlaBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import { useAuth } from "../context/AuthContext";
 import { apiRequest } from "../lib/api";
@@ -9,6 +10,7 @@ import type {
   CategoryOut,
   ComplaintStatus,
   DepartmentBrief,
+  SlaEvaluationReport,
   StaffComplaintSummary,
 } from "../types/api";
 
@@ -27,6 +29,8 @@ export function StaffQueuePage() {
   const [items, setItems] = useState<StaffComplaintSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [slaMsg, setSlaMsg] = useState<string | null>(null);
+  const [scanning, setScanning] = useState(false);
 
   useEffect(() => {
     void Promise.all([
@@ -88,10 +92,43 @@ export function StaffQueuePage() {
             Municipal Operations Portal
           </h1>
         </div>
-        <span className="text-sm font-medium text-slate-500">
-          {items.length} {items.length === 1 ? "complaint" : "complaints"}
-        </span>
+        <div className="flex items-center gap-3">
+          {!isStaff && (
+            <button
+              type="button"
+              disabled={scanning}
+              onClick={() => {
+                setScanning(true);
+                setSlaMsg(null);
+                void apiRequest<SlaEvaluationReport>("/sla/evaluate", { method: "POST" })
+                  .then((rep) => {
+                    setSlaMsg(
+                      `SLA scan done: checked ${rep.evaluated_count}, warnings ${rep.approaching_flagged}, L1 ${rep.level1_escalations}, L2 ${rep.level2_escalations}.`
+                    );
+                    return loadQueue();
+                  })
+                  .catch((err) =>
+                    setError(err instanceof Error ? err.message : "SLA scan failed.")
+                  )
+                  .finally(() => setScanning(false));
+              }}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              <RefreshCw className={`h-3.5 w-3.5 ${scanning ? "animate-spin" : ""}`} />
+              Run SLA Check
+            </button>
+          )}
+          <span className="text-sm font-medium text-slate-500">
+            {items.length} {items.length === 1 ? "complaint" : "complaints"}
+          </span>
+        </div>
       </div>
+
+      {slaMsg && (
+        <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-xs font-medium text-emerald-800">
+          {slaMsg}
+        </div>
+      )}
 
       {/* Tabs + Filters */}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -185,6 +222,7 @@ export function StaffQueuePage() {
                   <th className="px-4 py-3">Tracking ID</th>
                   <th className="px-4 py-3">Issue</th>
                   <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3">SLA</th>
                   <th className="px-4 py-3">Assigned Staff</th>
                   <th className="px-4 py-3">Submitted</th>
                   <th className="px-4 py-3 text-right">Action</th>
@@ -204,6 +242,9 @@ export function StaffQueuePage() {
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
                       <StatusBadge status={item.status} />
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3">
+                      <SlaBadge sla={item.sla} />
                     </td>
                     <td className="whitespace-nowrap px-4 py-3">
                       {item.assigned_staff ? (

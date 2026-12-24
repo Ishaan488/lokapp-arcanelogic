@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Mail, MapPin, Phone, UserCheck, XCircle } from "lucide-react";
 import { CivicMap } from "../components/CivicMap";
+import { SlaBadge } from "../components/SlaBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import { Timeline } from "../components/Timeline";
 import { useAuth } from "../context/AuthContext";
@@ -138,11 +139,12 @@ export function StaffComplaintDetailPage() {
         <div className="space-y-6 lg:col-span-2">
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-mono text-xs font-bold text-slate-700">
                   {complaint.tracking_code}
                 </span>
                 <StatusBadge status={complaint.status} />
+                <SlaBadge sla={complaint.sla} />
               </div>
               <span className="text-xs text-slate-500">
                 {formatDateTime(complaint.created_at)}
@@ -226,6 +228,62 @@ export function StaffComplaintDetailPage() {
 
         {/* Action Sidebar */}
         <div className="space-y-5">
+          {/* SLA Deadlines & Escalations */}
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+              SLA Tracking
+            </h2>
+            <div className="mb-2">
+              <SlaBadge sla={complaint.sla} />
+            </div>
+            <dl className="space-y-1 text-xs text-slate-600">
+              {complaint.sla.response_due_at && (
+                <div className="flex justify-between">
+                  <dt>Response Due:</dt>
+                  <dd className="font-medium text-slate-800">
+                    {formatDateTime(complaint.sla.response_due_at)}
+                  </dd>
+                </div>
+              )}
+              {complaint.sla.resolution_due_at && (
+                <div className="flex justify-between">
+                  <dt>Resolution Due:</dt>
+                  <dd className="font-medium text-slate-800">
+                    {formatDateTime(complaint.sla.resolution_due_at)}
+                  </dd>
+                </div>
+              )}
+              {complaint.sla.first_responded_at && (
+                <div className="flex justify-between">
+                  <dt>First Response:</dt>
+                  <dd className="font-medium text-slate-800">
+                    {formatDateTime(complaint.sla.first_responded_at)}
+                  </dd>
+                </div>
+              )}
+            </dl>
+            {complaint.escalations.length > 0 && (
+              <div className="mt-3 border-t border-slate-100 pt-3">
+                <div className="mb-1.5 text-[11px] font-bold text-rose-700">
+                  Escalation History ({complaint.escalations.length})
+                </div>
+                <ul className="space-y-1.5 text-[11px] text-slate-600">
+                  {complaint.escalations.map((esc) => (
+                    <li key={esc.id} className="rounded bg-rose-50 p-2 text-rose-900">
+                      <div className="font-semibold">
+                        Level {esc.from_level} → Level {esc.to_level} ({esc.escalated_to_role})
+                      </div>
+                      <div>{esc.reason}</div>
+                      <div className="text-[10px] text-rose-600">
+                        {formatDateTime(esc.created_at)}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+
           {/* Reporter Card */}
           <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">

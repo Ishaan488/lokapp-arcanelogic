@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
 import { ProtectedRoute } from "./components/ProtectedRoute";
 import { AuthProvider } from "./context/AuthContext";
+import { AdminConsolePage } from "./pages/AdminConsolePage";
 import { LoginPage } from "./pages/LoginPage";
 import { MyComplaintDetailPage } from "./pages/MyComplaintDetailPage";
 import { MyComplaintsPage } from "./pages/MyComplaintsPage";
@@ -91,6 +92,16 @@ export function App() {
                     ]}
                   >
                     <StaffComplaintDetailPage />
+                  </ProtectedRoute>
+                }
+              />
+
+              {/* Municipal Administrator Console */}
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute allowedRoles={["MUNICIPAL_ADMIN"]}>
+                    <AdminConsolePage />
                   </ProtectedRoute>
                 }
               />

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Clock, Crosshair, MapPin, Search, SlidersHorizontal } from "lucide-react";
 import { CivicMap } from "../components/CivicMap";
+import { SlaBadge } from "../components/SlaBadge";
 import { StatusBadge } from "../components/StatusBadge";
 import { apiRequest } from "../lib/api";
 import { ALL_STATUSES, formatDateTime, formatElapsed, STATUS_META } from "../lib/status";
@@ -362,9 +363,12 @@ export function PublicFeedPage() {
                   {item.title}
                 </h3>
 
-                <div className="mt-2 text-xs text-slate-600">
-                  <span className="font-medium">{item.category.name}</span> ·{" "}
-                  <span>{item.department.code}</span>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                  <span>
+                    <span className="font-medium">{item.category.name}</span> ·{" "}
+                    <span>{item.department.code}</span>
+                  </span>
+                  <SlaBadge sla={item.sla} />
                 </div>
 
                 {item.address_landmark && (
