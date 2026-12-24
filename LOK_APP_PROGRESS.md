@@ -42,11 +42,11 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 - [x] Role-based authorization middleware (`Citizen`, `Municipal Staff`, `Department Supervisor`, `Municipal Administrator`, `Higher Official`) (`FR-01.5`, `FR-01.6`)
 
 ### 3. Civic Issue Reporting & Media Handling (`FR-02`, `FR-03.5`)
-- [ ] Secure image upload validation (type, size) and storage (`NFR-05`)
-- [ ] Submit complaint API (title, description, category, image, GPS/map coordinates, mandatory field validation) (`FR-02.1`–`FR-02.4`)
-- [ ] Unique human-readable / trackable complaint ID generation (`FR-02.5`, `BR-01`)
-- [ ] Deterministic routing to the mapped department on submission (`FR-03.5`)
-- [ ] Citizen "My Complaints" list and detail endpoints (`FR-02.7`, `FR-08.7`)
+- [x] Secure image upload validation (type, size) and storage (`NFR-05`)
+- [x] Submit complaint API (title, description, category, image, GPS/map coordinates, mandatory field validation) (`FR-02.1`–`FR-02.4`)
+- [x] Unique human-readable / trackable complaint ID generation (`FR-02.5`, `BR-01`)
+- [x] Deterministic routing to the mapped department on submission (`FR-03.5`)
+- [x] Citizen "My Complaints" list and detail endpoints (`FR-02.7`, `FR-08.7`)
 
 ### 4. Assignment, 7-State Lifecycle & Resolution (`FR-04`, `FR-05`, `FR-06`)
 - [ ] Department complaint queue and staff assigned-workload APIs (`FR-04.1`, `FR-04.5`, `FR-04.6`)
