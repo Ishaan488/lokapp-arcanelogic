@@ -75,17 +75,17 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 ## v0.2 — Governance, SLAs, Notifications & Admin Operations
 
 ### 1. SLA & Escalation Engine (`FR-07`)
-- [ ] Create `sla_rules` and `complaint_escalations` tables
-- [ ] Calculate response/resolution deadlines automatically on complaint submission using configured rules (`FR-07.1`–`FR-07.3`, `BR-06`)
-- [ ] Background scheduled worker to flag complaints approaching deadlines and overdue complaints (`FR-07.4`, `FR-07.5`)
-- [ ] Configurable escalation execution and escalation history logging (`FR-07.6`–`FR-07.8`, `BR-10`)
-- [ ] Expose deadline and delay status across staff, supervisor, citizen, and public views (`FR-07.9`, `FR-08.6`)
+- [x] Create `sla_rules` and `complaint_escalations` tables
+- [x] Calculate response/resolution deadlines automatically on complaint submission using configured rules (`FR-07.1`–`FR-07.3`, `BR-06`)
+- [x] Background scheduled worker to flag complaints approaching deadlines and overdue complaints (`FR-07.4`, `FR-07.5`)
+- [x] Configurable escalation execution and escalation history logging (`FR-07.6`–`FR-07.8`, `BR-10`)
+- [x] Expose deadline and delay status across staff, supervisor, citizen, and public views (`FR-07.9`, `FR-08.6`)
 
 ### 2. Notifications (`FR-09`)
-- [ ] Create `notifications` table and event-driven notification service (`FR-09.6`)
-- [ ] Notify citizens on complaint submission, status changes, resolution, and rejection (`FR-09.1`–`FR-09.3`)
-- [ ] Notify municipal staff on new assignments (`FR-09.4`)
-- [ ] Notify supervisors on approaching deadlines and SLA breaches (`FR-07.6`, `FR-09.5`)
+- [x] Create `notifications` table and event-driven notification service (`FR-09.6`)
+- [x] Notify citizens on complaint submission, status changes, resolution, and rejection (`FR-09.1`–`FR-09.3`)
+- [x] Notify municipal staff on new assignments (`FR-09.4`)
+- [x] Notify supervisors on approaching deadlines and SLA breaches (`FR-07.6`, `FR-09.5`)
 - [ ] Web in-app notification center + email delivery integration
 
 ### 3. Department & Administrative Management (`FR-12`)

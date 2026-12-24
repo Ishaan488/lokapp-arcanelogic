@@ -24,7 +24,12 @@ from app.models.complaint import (
     ComplaintMedia,
     complaint_tracking_seq,
 )
-from app.models.enums import ComplaintEventType, ComplaintStatus, MediaKind
+from app.models.enums import (
+    ComplaintEventType,
+    ComplaintStatus,
+    MediaKind,
+    NotificationKind,
+)
 from app.models.user import User
 from app.schemas.category import CategoryBriefOut
 from app.schemas.complaint import (
@@ -34,6 +39,9 @@ from app.schemas.complaint import (
     ComplaintMediaOut,
 )
 from app.schemas.department import DepartmentBriefOut
+from app.schemas.sla import ComplaintEscalationOut
+from app.services.notifications import deliver_emails_for_notifications, queue_notification
+from app.services.sla import apply_sla_to_complaint, compute_complaint_sla_info
 from app.services.storage import BaseStorageAdapter, StoredMediaFile
 
 
@@ -146,6 +154,7 @@ def submit_citizen_complaint(
             longitude=longitude,
             address_landmark=clean_landmark,
         )
+        apply_sla_to_complaint(db, complaint)
         db.add(complaint)
         db.flush()
 
@@ -190,6 +199,26 @@ def submit_citizen_complaint(
             )
         )
 
+        # Queue citizen confirmation notification (FR-09.1)
+        due_text = (
+            f" Target resolution by {complaint.resolution_due_at.strftime('%Y-%m-%d %H:%M UTC')}."
+            if complaint.resolution_due_at is not None
+            else ""
+        )
+        queued = [
+            queue_notification(
+                db,
+                recipient=citizen,
+                kind=NotificationKind.COMPLAINT_SUBMITTED,
+                title=f"Complaint Received: {tracking_code}",
+                message=(
+                    f"Your report '{clean_title}' has been submitted and routed to "
+                    f"{category.default_department.name}.{due_text}"
+                ),
+                complaint_id=complaint.id,
+            )
+        ]
+
         db.commit()
     except Exception:
         db.rollback()
@@ -197,18 +226,21 @@ def submit_citizen_complaint(
             storage.delete_file(stored_photo.storage_key)
         raise
 
+    deliver_emails_for_notifications(db, queued)
     return load_complaint_with_relations(db, complaint.id)
 
 
 def load_complaint_with_relations(db: Session, complaint_id: uuid.UUID) -> Complaint:
-    """Eager-load category, department, media, and events for serialization."""
+    """Eager-load category, department, SLA, media, escalations, and events for serialization."""
     complaint = db.scalar(
         select(Complaint)
         .options(
             joinedload(Complaint.category),
             joinedload(Complaint.department),
+            joinedload(Complaint.sla_rule),
             selectinload(Complaint.media_items),
             selectinload(Complaint.events),
+            selectinload(Complaint.escalations),
         )
         .where(Complaint.id == complaint_id)
     )
@@ -231,6 +263,7 @@ def list_citizen_complaints(
         .options(
             joinedload(Complaint.category),
             joinedload(Complaint.department),
+            joinedload(Complaint.sla_rule),
             selectinload(Complaint.media_items),
         )
         .where(Complaint.citizen_id == citizen_id)
@@ -250,8 +283,11 @@ def get_citizen_complaint_for_owner(
     stmt = select(Complaint).options(
         joinedload(Complaint.category),
         joinedload(Complaint.department),
+        joinedload(Complaint.sla_rule),
+        joinedload(Complaint.assigned_staff),
         selectinload(Complaint.media_items),
         selectinload(Complaint.events),
+        selectinload(Complaint.escalations),
     )
     try:
         complaint_uuid = uuid.UUID(identifier.strip())
@@ -290,6 +326,7 @@ def to_citizen_summary_dto(complaint: Complaint) -> CitizenComplaintSummaryOut:
         longitude=complaint.longitude,
         address_landmark=complaint.address_landmark,
         thumbnail_url=thumbnail,
+        sla=compute_complaint_sla_info(complaint),
         created_at=complaint.created_at,
         updated_at=complaint.updated_at,
         resolved_at=complaint.resolved_at,
@@ -316,6 +353,10 @@ def to_citizen_detail_dto(complaint: Complaint) -> CitizenComplaintDetailOut:
         rejection_reason=complaint.rejection_reason,
         resolution_notes=complaint.resolution_notes,
         resolved_at=complaint.resolved_at,
+        sla=compute_complaint_sla_info(complaint),
+        escalations=[
+            ComplaintEscalationOut.model_validate(e) for e in complaint.escalations
+        ],
         media_items=[ComplaintMediaOut.model_validate(m) for m in complaint.media_items],
         events=visible_events,
         created_at=complaint.created_at,

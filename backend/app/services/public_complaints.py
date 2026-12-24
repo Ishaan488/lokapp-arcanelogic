@@ -30,6 +30,7 @@ from app.schemas.complaint import (
     PublicComplaintSummaryOut,
 )
 from app.schemas.department import DepartmentBriefOut
+from app.services.sla import compute_complaint_sla_info
 
 # ~110m neighborhood precision so public map pins never expose exact private residences (FR-08.2)
 PUBLIC_COORDINATE_DECIMALS = 3
@@ -144,6 +145,7 @@ def search_public_complaints(
         .options(
             joinedload(Complaint.category),
             joinedload(Complaint.department),
+            joinedload(Complaint.sla_rule),
             selectinload(Complaint.media_items),
         )
         .where(*filters)
@@ -163,6 +165,7 @@ def get_public_complaint_detail(db: Session, identifier: str) -> Complaint:
         .options(
             joinedload(Complaint.category),
             joinedload(Complaint.department),
+            joinedload(Complaint.sla_rule),
             selectinload(Complaint.media_items),
             selectinload(Complaint.events),
         )
@@ -200,6 +203,7 @@ def to_public_summary_dto(complaint: Complaint) -> PublicComplaintSummaryOut:
         address_landmark=complaint.address_landmark,
         thumbnail_url=thumbnail,
         elapsed_hours=compute_elapsed_hours(complaint),
+        sla=compute_complaint_sla_info(complaint),
         created_at=complaint.created_at,
         updated_at=complaint.updated_at,
         resolved_at=complaint.resolved_at,
@@ -227,6 +231,7 @@ def to_public_detail_dto(complaint: Complaint) -> PublicComplaintDetailOut:
         resolution_notes=complaint.resolution_notes,
         resolved_at=complaint.resolved_at,
         elapsed_hours=compute_elapsed_hours(complaint),
+        sla=compute_complaint_sla_info(complaint),
         media_items=[ComplaintMediaOut.model_validate(m) for m in complaint.media_items],
         events=public_events,
         created_at=complaint.created_at,

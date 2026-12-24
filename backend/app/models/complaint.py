@@ -31,6 +31,7 @@ from app.models.enums import ComplaintEventType, ComplaintStatus, MediaKind
 if TYPE_CHECKING:
     from app.models.category import Category
     from app.models.department import Department
+    from app.models.sla import ComplaintEscalation, SlaRule
     from app.models.user import User
 
 
@@ -104,6 +105,41 @@ class Complaint(Base, TimestampMixin):
     resolution_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
+    # SLA tracking & escalation state (v0.2 — FR-07)
+    sla_rule_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("sla_rules.id", ondelete="SET NULL"),
+        index=True,
+        nullable=True,
+    )
+    response_due_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    resolution_due_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        index=True,
+        nullable=True,
+    )
+    first_responded_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    sla_approaching_notified_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    sla_breached_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+    escalation_level: Mapped[int] = mapped_column(
+        Integer,
+        default=0,
+        server_default="0",
+        nullable=False,
+    )
+
     citizen: Mapped["User"] = relationship(
         "User",
         foreign_keys=[citizen_id],
@@ -116,6 +152,7 @@ class Complaint(Base, TimestampMixin):
     )
     category: Mapped["Category"] = relationship("Category", back_populates="complaints")
     department: Mapped["Department"] = relationship("Department", back_populates="complaints")
+    sla_rule: Mapped["SlaRule | None"] = relationship("SlaRule")
 
     media_items: Mapped[list["ComplaintMedia"]] = relationship(
         "ComplaintMedia",
@@ -134,6 +171,12 @@ class Complaint(Base, TimestampMixin):
         back_populates="complaint",
         cascade="all, delete-orphan",
         order_by="ComplaintEvent.created_at.asc()",
+    )
+    escalations: Mapped[list["ComplaintEscalation"]] = relationship(
+        "ComplaintEscalation",
+        back_populates="complaint",
+        cascade="all, delete-orphan",
+        order_by="ComplaintEscalation.created_at.asc()",
     )
 
 

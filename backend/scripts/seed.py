@@ -20,6 +20,7 @@ from app.db.session import SessionLocal
 from app.models.category import Category
 from app.models.department import Department
 from app.models.enums import UserRole
+from app.models.sla import SlaRule
 from app.models.user import User
 
 DEFAULT_TEST_PASSWORD = "Password@123"
@@ -192,6 +193,74 @@ def seed_database(db: Session) -> None:
             print(f"[CREATED] User:       {user.email} ({user.role})")
         else:
             print(f"[EXISTS]  User:       {existing_user.email} ({existing_user.role})")
+
+    # 4. Seed Default Configurable SLA Rules (v0.2 — FR-07)
+    categories_by_slug = {
+        cat.slug: cat for cat in db.scalars(select(Category)).all()
+    }
+    initial_sla_rules = [
+        {
+            "name": "Garbage & Waste Default SLA",
+            "category_slug": "garbage",
+            "response_target_hours": 4,
+            "resolution_target_hours": 24,
+            "approaching_threshold_pct": 75,
+            "escalate_to_supervisor": True,
+            "escalate_to_official_after_hours": 24,
+        },
+        {
+            "name": "Streetlights Default SLA",
+            "category_slug": "streetlights",
+            "response_target_hours": 6,
+            "resolution_target_hours": 36,
+            "approaching_threshold_pct": 75,
+            "escalate_to_supervisor": True,
+            "escalate_to_official_after_hours": 24,
+        },
+        {
+            "name": "Potholes & Roads Default SLA",
+            "category_slug": "potholes",
+            "response_target_hours": 12,
+            "resolution_target_hours": 72,
+            "approaching_threshold_pct": 75,
+            "escalate_to_supervisor": True,
+            "escalate_to_official_after_hours": 48,
+        },
+        {
+            "name": "General Municipal Fallback SLA",
+            "category_slug": None,
+            "response_target_hours": 12,
+            "resolution_target_hours": 48,
+            "approaching_threshold_pct": 75,
+            "escalate_to_supervisor": True,
+            "escalate_to_official_after_hours": 24,
+        },
+    ]
+
+    for rule_data in initial_sla_rules:
+        existing_rule = db.scalar(select(SlaRule).where(SlaRule.name == rule_data["name"]))
+        if existing_rule is None:
+            cat_slug = rule_data["category_slug"]
+            category = categories_by_slug.get(cat_slug) if cat_slug else None
+            rule = SlaRule(
+                name=rule_data["name"],
+                category_id=category.id if category else None,
+                department_id=None,
+                response_target_hours=rule_data["response_target_hours"],
+                resolution_target_hours=rule_data["resolution_target_hours"],
+                approaching_threshold_pct=rule_data["approaching_threshold_pct"],
+                escalate_to_supervisor=rule_data["escalate_to_supervisor"],
+                escalate_to_official_after_hours=rule_data["escalate_to_official_after_hours"],
+                is_active=True,
+            )
+            db.add(rule)
+            db.flush()
+            print(
+                f"[CREATED] SLA Rule:   {rule.name} "
+                f"({rule.response_target_hours}h / {rule.resolution_target_hours}h)"
+            )
+        else:
+            print(f"[EXISTS]  SLA Rule:   {existing_rule.name}")
 
     db.commit()
     print("\nSeed completed successfully.")

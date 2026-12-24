@@ -16,6 +16,8 @@ We build LOK App iteratively in **5 working versions (`v0.1` → `v0.5`)**. Ever
 6. **[docs/04-lifecycle-assignment-resolution.md](./docs/04-lifecycle-assignment-resolution.md)** — Plain-English guide to department queues, staff assignment history, the 7-stage lifecycle, rejection reasons, resolution proof, and citizen reopen.
 7. **[docs/05-public-transparency-and-search.md](./docs/05-public-transparency-and-search.md)** — Plain-English guide to PII-free public complaint tracking, coordinate rounding, elapsed delay metrics, and PostGIS radius search.
 8. **[docs/06-web-app-and-running-v0.1.md](./docs/06-web-app-and-running-v0.1.md)** — Plain-English guide to the React web app, starting both servers, and walking through the complete `v0.1` demo flow.
+9. **[docs/07-sla-escalations-and-notifications.md](./docs/07-sla-escalations-and-notifications.md)** — Plain-English guide to configurable SLA rules, automatic Level 1/Level 2 escalations, and in-app/email notifications (`v0.2`).
+10. **[docs/07-schema-v0.2.dbml](./docs/07-schema-v0.2.dbml)** — Updated 11-table DBML schema file for `v0.2` (visualize in [dbdiagram.io](https://dbdiagram.io/d)).
 
 ---
 

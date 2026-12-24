@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from app.models.enums import ComplaintEventType, ComplaintStatus, MediaKind, UserRole
 from app.schemas.category import CategoryBriefOut
 from app.schemas.department import DepartmentBriefOut
+from app.schemas.sla import ComplaintEscalationOut, ComplaintSlaInfoOut
 
 
 class ComplaintMediaOut(BaseModel):
@@ -55,6 +56,7 @@ class CitizenComplaintSummaryOut(BaseModel):
     longitude: float
     address_landmark: str | None = None
     thumbnail_url: str | None = None
+    sla: ComplaintSlaInfoOut
     created_at: datetime
     updated_at: datetime
     resolved_at: datetime | None = None
@@ -76,6 +78,8 @@ class CitizenComplaintDetailOut(BaseModel):
     rejection_reason: str | None = None
     resolution_notes: str | None = None
     resolved_at: datetime | None = None
+    sla: ComplaintSlaInfoOut
+    escalations: list[ComplaintEscalationOut] = Field(default_factory=list)
     media_items: list[ComplaintMediaOut]
     events: list[ComplaintEventPublicOut]
     created_at: datetime
@@ -149,6 +153,7 @@ class StaffComplaintSummaryOut(BaseModel):
     longitude: float
     address_landmark: str | None = None
     thumbnail_url: str | None = None
+    sla: ComplaintSlaInfoOut
     created_at: datetime
     updated_at: datetime
     resolved_at: datetime | None = None
@@ -172,6 +177,8 @@ class StaffComplaintDetailOut(BaseModel):
     rejection_reason: str | None = None
     resolution_notes: str | None = None
     resolved_at: datetime | None = None
+    sla: ComplaintSlaInfoOut
+    escalations: list[ComplaintEscalationOut] = Field(default_factory=list)
     media_items: list[ComplaintMediaOut]
     assignments: list[ComplaintAssignmentOut]
     events: list[ComplaintEventStaffOut]
@@ -265,6 +272,7 @@ class PublicComplaintSummaryOut(BaseModel):
     address_landmark: str | None = None
     thumbnail_url: str | None = None
     elapsed_hours: float
+    sla: ComplaintSlaInfoOut
     created_at: datetime
     updated_at: datetime
     resolved_at: datetime | None = None
@@ -296,6 +304,7 @@ class PublicComplaintDetailOut(BaseModel):
     resolution_notes: str | None = None
     resolved_at: datetime | None = None
     elapsed_hours: float
+    sla: ComplaintSlaInfoOut
     media_items: list[ComplaintMediaOut]
     events: list[ComplaintEventPublicOut]
     created_at: datetime

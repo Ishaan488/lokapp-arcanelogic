@@ -27,6 +27,7 @@ from app.models.enums import (
     ComplaintEventType,
     ComplaintStatus,
     MediaKind,
+    NotificationKind,
     UserRole,
 )
 from app.models.user import User
@@ -41,7 +42,14 @@ from app.schemas.complaint import (
     StaffComplaintSummaryOut,
 )
 from app.schemas.department import DepartmentBriefOut
+from app.schemas.sla import ComplaintEscalationOut
 from app.services.complaints import get_citizen_complaint_for_owner
+from app.services.notifications import (
+    deliver_emails_for_notifications,
+    notify_department_supervisors,
+    queue_notification,
+)
+from app.services.sla import apply_sla_to_complaint, compute_complaint_sla_info
 from app.services.storage import BaseStorageAdapter, StoredMediaFile
 
 # Direct status updates allowed via `POST /staff/complaints/{identifier}/status`.
@@ -81,12 +89,14 @@ def _staff_detail_query():
         .options(
             joinedload(Complaint.category),
             joinedload(Complaint.department),
+            joinedload(Complaint.sla_rule),
             joinedload(Complaint.citizen),
             joinedload(Complaint.assigned_staff),
             selectinload(Complaint.media_items),
             selectinload(Complaint.assignments).joinedload(ComplaintAssignment.assigned_to),
             selectinload(Complaint.assignments).joinedload(ComplaintAssignment.assigned_by),
             selectinload(Complaint.events).joinedload(ComplaintEvent.actor),
+            selectinload(Complaint.escalations),
         )
         .execution_options(populate_existing=True)
     )
@@ -133,6 +143,7 @@ def list_municipal_complaints(
     stmt = select(Complaint).options(
         joinedload(Complaint.category),
         joinedload(Complaint.department),
+        joinedload(Complaint.sla_rule),
         joinedload(Complaint.assigned_staff),
         selectinload(Complaint.media_items),
     )
@@ -202,6 +213,8 @@ def assign_complaint_to_staff(
 
     complaint.assigned_staff_id = staff.id
     complaint.status = ComplaintStatus.ASSIGNED
+    if complaint.first_responded_at is None:
+        complaint.first_responded_at = datetime.now(UTC)
 
     db.add(
         ComplaintAssignment(
@@ -231,7 +244,35 @@ def assign_complaint_to_staff(
             is_public=True,
         )
     )
+
+    queued = [
+        queue_notification(
+            db,
+            recipient=staff,
+            kind=NotificationKind.STAFF_ASSIGNED,
+            title=f"New Assignment: {complaint.tracking_code}",
+            message=(
+                f"You have been assigned complaint {complaint.tracking_code} "
+                f"('{complaint.title}')."
+                + (f" Note: {note}" if note else "")
+            ),
+            complaint_id=complaint.id,
+        ),
+        queue_notification(
+            db,
+            recipient=complaint.citizen,
+            kind=NotificationKind.STATUS_UPDATED,
+            title=f"Complaint Assigned: {complaint.tracking_code}",
+            message=(
+                f"Your complaint '{complaint.title}' has been assigned to a staff member "
+                f"in {complaint.department.name}."
+            ),
+            complaint_id=complaint.id,
+        ),
+    ]
+
     db.commit()
+    deliver_emails_for_notifications(db, queued)
     return get_complaint_for_municipal_user(db, str(complaint.id), actor)
 
 
@@ -290,6 +331,8 @@ def transition_complaint_status(
 
     old_status = complaint.status
     complaint.status = to_status
+    if complaint.first_responded_at is None:
+        complaint.first_responded_at = datetime.now(UTC)
 
     db.add(
         ComplaintEvent(
@@ -302,7 +345,22 @@ def transition_complaint_status(
             is_public=True,
         )
     )
+    queued = [
+        queue_notification(
+            db,
+            recipient=complaint.citizen,
+            kind=NotificationKind.STATUS_UPDATED,
+            title=f"Status Updated: {complaint.tracking_code}",
+            message=(
+                f"Your complaint '{complaint.title}' moved from {old_status.value} "
+                f"to {to_status.value}."
+                + (f" Note: {comment}" if comment else "")
+            ),
+            complaint_id=complaint.id,
+        )
+    ]
     db.commit()
+    deliver_emails_for_notifications(db, queued)
     return get_complaint_for_municipal_user(db, str(complaint.id), actor)
 
 
@@ -325,6 +383,8 @@ def reject_complaint(
     old_status = complaint.status
     complaint.status = ComplaintStatus.REJECTED
     complaint.rejection_reason = reason
+    if complaint.first_responded_at is None:
+        complaint.first_responded_at = datetime.now(UTC)
 
     db.add(
         ComplaintEvent(
@@ -337,7 +397,20 @@ def reject_complaint(
             is_public=True,
         )
     )
+    queued = [
+        queue_notification(
+            db,
+            recipient=complaint.citizen,
+            kind=NotificationKind.COMPLAINT_REJECTED,
+            title=f"Complaint Rejected: {complaint.tracking_code}",
+            message=(
+                f"Your complaint '{complaint.title}' was rejected. Reason: {reason}"
+            ),
+            complaint_id=complaint.id,
+        )
+    ]
     db.commit()
+    deliver_emails_for_notifications(db, queued)
     return get_complaint_for_municipal_user(db, str(complaint.id), actor)
 
 
@@ -384,6 +457,8 @@ def resolve_complaint(
         complaint.resolution_notes = clean_notes
         complaint.resolved_at = datetime.now(UTC)
         complaint.rejection_reason = None
+        if complaint.first_responded_at is None:
+            complaint.first_responded_at = complaint.resolved_at
 
         if stored_photo is not None:
             db.add(
@@ -410,6 +485,19 @@ def resolve_complaint(
                 is_public=True,
             )
         )
+        queued = [
+            queue_notification(
+                db,
+                recipient=complaint.citizen,
+                kind=NotificationKind.COMPLAINT_RESOLVED,
+                title=f"Complaint Resolved: {complaint.tracking_code}",
+                message=(
+                    f"Your complaint '{complaint.title}' has been marked RESOLVED. "
+                    f"Notes: {clean_notes}"
+                ),
+                complaint_id=complaint.id,
+            )
+        ]
         db.commit()
     except Exception:
         db.rollback()
@@ -417,6 +505,7 @@ def resolve_complaint(
             storage.delete_file(stored_photo.storage_key)
         raise
 
+    deliver_emails_for_notifications(db, queued)
     return get_complaint_for_municipal_user(db, str(complaint.id), actor)
 
 
@@ -440,6 +529,8 @@ def reopen_citizen_complaint(
     # Clear current resolved timestamp while keeping previous resolution_notes,
     # evidence media, and RESOLUTION_SUBMITTED events intact for full history (FR-06.6).
     complaint.resolved_at = None
+    # Recalculate a fresh SLA window when a complaint is reopened
+    apply_sla_to_complaint(db, complaint)
 
     db.add(
         ComplaintEvent(
@@ -452,15 +543,44 @@ def reopen_citizen_complaint(
             is_public=True,
         )
     )
+
+    queued = notify_department_supervisors(
+        db,
+        department_id=complaint.department_id,
+        kind=NotificationKind.STATUS_UPDATED,
+        title=f"Complaint Reopened: {complaint.tracking_code}",
+        message=(
+            f"Citizen reopened complaint '{complaint.title}'. Reason: {reason}"
+        ),
+        complaint_id=complaint.id,
+    )
+    if complaint.assigned_staff is not None and complaint.assigned_staff.is_active:
+        queued.append(
+            queue_notification(
+                db,
+                recipient=complaint.assigned_staff,
+                kind=NotificationKind.STATUS_UPDATED,
+                title=f"Complaint Reopened: {complaint.tracking_code}",
+                message=(
+                    f"Citizen reopened your assigned complaint '{complaint.title}'. "
+                    f"Reason: {reason}"
+                ),
+                complaint_id=complaint.id,
+            )
+        )
+
     db.commit()
+    deliver_emails_for_notifications(db, queued)
 
     refreshed = db.scalar(
         select(Complaint)
         .options(
             joinedload(Complaint.category),
             joinedload(Complaint.department),
+            joinedload(Complaint.sla_rule),
             selectinload(Complaint.media_items),
             selectinload(Complaint.events),
+            selectinload(Complaint.escalations),
         )
         .execution_options(populate_existing=True)
         .where(Complaint.id == complaint.id)
@@ -494,6 +614,7 @@ def to_staff_summary_dto(complaint: Complaint) -> StaffComplaintSummaryOut:
         longitude=complaint.longitude,
         address_landmark=complaint.address_landmark,
         thumbnail_url=thumbnail,
+        sla=compute_complaint_sla_info(complaint),
         created_at=complaint.created_at,
         updated_at=complaint.updated_at,
         resolved_at=complaint.resolved_at,
@@ -521,6 +642,10 @@ def to_staff_detail_dto(complaint: Complaint) -> StaffComplaintDetailOut:
         rejection_reason=complaint.rejection_reason,
         resolution_notes=complaint.resolution_notes,
         resolved_at=complaint.resolved_at,
+        sla=compute_complaint_sla_info(complaint),
+        escalations=[
+            ComplaintEscalationOut.model_validate(e) for e in complaint.escalations
+        ],
         media_items=[ComplaintMediaOut.model_validate(m) for m in complaint.media_items],
         assignments=[
             ComplaintAssignmentOut.model_validate(a) for a in complaint.assignments

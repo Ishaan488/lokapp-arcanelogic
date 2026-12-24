@@ -53,6 +53,19 @@ class Settings(BaseSettings):
     CLOUDINARY_API_SECRET: str = ""
     CLOUDINARY_FOLDER: str = "lok-app"
 
+    # SLA Evaluation Background Worker (v0.2, FR-07)
+    SLA_WORKER_ENABLED: bool = True
+    SLA_WORKER_INTERVAL_SECONDS: int = 60
+
+    # Email Notification Adapter (`console` for dev/tests or `smtp` for live delivery, FR-09)
+    EMAIL_PROVIDER: Literal["console", "smtp"] = "console"
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM_EMAIL: str = "noreply@lokapp.in"
+    SMTP_USE_TLS: bool = True
+
     @field_validator("DATABASE_URL", mode="before")
     @classmethod
     def normalize_database_url(cls, value: str) -> str:

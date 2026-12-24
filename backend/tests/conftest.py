@@ -13,6 +13,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.db.session import engine, get_db
 from app.main import app
 
@@ -31,7 +32,9 @@ def db_session() -> Generator[Session, None, None]:
 
 
 @pytest.fixture()
-def api_client(db_session: Session) -> Generator[TestClient, None, None]:
+def api_client(db_session: Session, monkeypatch: pytest.MonkeyPatch) -> Generator[TestClient, None, None]:
+    monkeypatch.setattr(settings, "SLA_WORKER_ENABLED", False)
+
     def _override_get_db() -> Generator[Session, None, None]:
         yield db_session
 
