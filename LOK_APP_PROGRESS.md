@@ -1,7 +1,8 @@
 # LOK App — Iterative Build & Progress Tracker
 
 Use this checklist to track what is built and verified working across each version.  
-Check off (`- [x]`) an item **only** when it works end-to-end and has been tested.
+Check off (`- [x]`) an item **only** when it works end-to-end and has been tested.  
+Living Architecture Diagram: **[docs/SYSTEM_ARCHITECTURE.md](./docs/SYSTEM_ARCHITECTURE.md)** *(keep updated as each version is built)*
 
 ---
 
@@ -115,6 +116,7 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 
 ### 3. v0.3 Working Verification
 - [ ] End-to-end flow verified: Nearby similar issue is flagged for duplicate linking; AI predicts category/department with confidence score and human override works cleanly
+- [ ] Update `docs/SYSTEM_ARCHITECTURE.md` with v0.3 Duplicate Detection & Assistive AI components
 
 ---
 
@@ -135,6 +137,7 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 
 ### 3. v0.4 Working Verification
 - [ ] End-to-end flow verified: Higher Official logs in, filters analytics by time/category/department/location, and views accurate metrics and map hotspots
+- [ ] Update `docs/SYSTEM_ARCHITECTURE.md` with v0.4 Strategic Analytics & Hotspot components
 
 ---
 
@@ -154,3 +157,4 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 
 ### 3. v0.5 Working Verification
 - [ ] End-to-end flow verified: Citizen submits photo + GPS complaint from Android -> staff updates status on Web Portal -> citizen receives notification and tracks resolution on Android
+- [ ] Update `docs/SYSTEM_ARCHITECTURE.md` with v0.5 Citizen Android Application architecture
