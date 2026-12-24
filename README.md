@@ -11,6 +11,7 @@ We build LOK App iteratively in **5 working versions (`v0.1` → `v0.5`)**. Ever
 1. **[LOK_APP_PROGRESS.md](./LOK_APP_PROGRESS.md)** — Our live checklist of what is planned, what is currently being built, and what is verified working.
 2. **[docs/01-architecture-and-database.md](./docs/01-architecture-and-database.md)** — Plain-English explanation of the project folder structure, database tables, PostGIS location storage, and the 7-stage complaint lifecycle.
 3. **[docs/01-schema-v0.1.dbml](./docs/01-schema-v0.1.dbml)** — Interactive DBML schema file you can open in [dbdiagram.io](https://dbdiagram.io/d) or a VS Code DBML extension to visualize all tables and relationships.
+4. **[docs/02-auth-and-rbac.md](./docs/02-auth-and-rbac.md)** — Plain-English guide to registration, login, JWT tokens, the 5 RBAC roles, and seeded test accounts.
 
 ---
 

@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from app.api.router import api_router
 from app.core.config import settings
 
 
@@ -29,6 +30,8 @@ def create_application() -> FastAPI:
         uploads_dir = settings.local_uploads_path
         uploads_dir.mkdir(parents=True, exist_ok=True)
         app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
+
+    app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
     @app.get(f"{settings.API_V1_PREFIX}/health", tags=["Health"])
     def health_check() -> dict[str, str]:

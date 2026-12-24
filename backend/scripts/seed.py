@@ -66,63 +66,63 @@ INITIAL_CATEGORIES = [
 INITIAL_TEST_USERS = [
     {
         "full_name": "Aarav Sharma (Citizen)",
-        "email": "citizen@lokapp.local",
+        "email": "citizen@lokapp.in",
         "phone": "9000000001",
         "role": UserRole.CITIZEN,
         "department_code": None,
     },
     {
         "full_name": "Meera Verma (Sanitation Supervisor)",
-        "email": "sanitation.supervisor@lokapp.local",
+        "email": "sanitation.supervisor@lokapp.in",
         "phone": "9000000002",
         "role": UserRole.DEPARTMENT_SUPERVISOR,
         "department_code": "SANITATION",
     },
     {
         "full_name": "Rohan Das (Sanitation Staff)",
-        "email": "sanitation.staff@lokapp.local",
+        "email": "sanitation.staff@lokapp.in",
         "phone": "9000000003",
         "role": UserRole.MUNICIPAL_STAFF,
         "department_code": "SANITATION",
     },
     {
         "full_name": "Vikram Singh (Roads Supervisor)",
-        "email": "roads.supervisor@lokapp.local",
+        "email": "roads.supervisor@lokapp.in",
         "phone": "9000000004",
         "role": UserRole.DEPARTMENT_SUPERVISOR,
         "department_code": "ROADS",
     },
     {
         "full_name": "Kiran Patel (Roads Staff)",
-        "email": "roads.staff@lokapp.local",
+        "email": "roads.staff@lokapp.in",
         "phone": "9000000005",
         "role": UserRole.MUNICIPAL_STAFF,
         "department_code": "ROADS",
     },
     {
         "full_name": "Neha Gupta (Electrical Supervisor)",
-        "email": "electrical.supervisor@lokapp.local",
+        "email": "electrical.supervisor@lokapp.in",
         "phone": "9000000006",
         "role": UserRole.DEPARTMENT_SUPERVISOR,
         "department_code": "ELECTRICAL",
     },
     {
         "full_name": "Suresh Yadav (Electrical Staff)",
-        "email": "electrical.staff@lokapp.local",
+        "email": "electrical.staff@lokapp.in",
         "phone": "9000000007",
         "role": UserRole.MUNICIPAL_STAFF,
         "department_code": "ELECTRICAL",
     },
     {
         "full_name": "Priya Nair (Municipal Admin)",
-        "email": "admin@lokapp.local",
+        "email": "admin@lokapp.in",
         "phone": "9000000008",
         "role": UserRole.MUNICIPAL_ADMIN,
         "department_code": None,
     },
     {
         "full_name": "Rajesh Khanna (Higher Official)",
-        "email": "official@lokapp.local",
+        "email": "official@lokapp.in",
         "phone": "9000000009",
         "role": UserRole.HIGHER_OFFICIAL,
         "department_code": None,
@@ -165,6 +165,13 @@ def seed_database(db: Session) -> None:
     # 3. Seed Test Accounts across all 5 RBAC roles
     password_hash = hash_password(DEFAULT_TEST_PASSWORD)
     for user_data in INITIAL_TEST_USERS:
+        legacy_email = user_data["email"].replace("@lokapp.in", "@lokapp.local")
+        legacy_user = db.scalar(select(User).where(User.email == legacy_email))
+        if legacy_user is not None:
+            legacy_user.email = user_data["email"]
+            db.flush()
+            print(f"[MIGRATED] User email: {legacy_email} -> {legacy_user.email}")
+
         existing_user = db.scalar(select(User).where(User.email == user_data["email"]))
         dept_id = (
             departments_by_code[user_data["department_code"]].id

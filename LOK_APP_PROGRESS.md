@@ -37,9 +37,9 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 - [x] Seed initial categories (`Garbage`, `Potholes`, `Streetlights`), departments, category-to-department mappings, and test role accounts
 
 ### 2. Authentication & Role-Based Access Control (`FR-01`)
-- [ ] Citizen registration, login, logout, and basic profile endpoints
-- [ ] Secure session / JWT authentication (`FR-01.3`, `NFR-03`)
-- [ ] Role-based authorization middleware (`Citizen`, `Municipal Staff`, `Department Supervisor`, `Municipal Administrator`, `Higher Official`) (`FR-01.5`, `FR-01.6`)
+- [x] Citizen registration, login, logout, and basic profile endpoints
+- [x] Secure session / JWT authentication (`FR-01.3`, `NFR-03`)
+- [x] Role-based authorization middleware (`Citizen`, `Municipal Staff`, `Department Supervisor`, `Municipal Administrator`, `Higher Official`) (`FR-01.5`, `FR-01.6`)
 
 ### 3. Civic Issue Reporting & Media Handling (`FR-02`, `FR-03.5`)
 - [ ] Secure image upload validation (type, size) and storage (`NFR-05`)
