@@ -58,9 +58,9 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 - [x] Citizen resolution review and reopen complaint API (`FR-05.9`, `FR-06.4`, `FR-06.5`)
 
 ### 5. Public Transparency & Tracking (`FR-08`)
-- [ ] Public complaint response DTOs that strip all personal/sensitive citizen data (`FR-08.8`, `BR-07`, `NFR-04`)
-- [ ] Public complaint listing and detail view with chronological progress history (`FR-05.7`, `FR-08.1`, `FR-08.2`, `FR-08.5`, `FR-08.6`)
-- [ ] Search and filter complaints by category, status, and location (`FR-08.3`, `FR-08.4`)
+- [x] Public complaint response DTOs that strip all personal/sensitive citizen data (`FR-08.8`, `BR-07`, `NFR-04`)
+- [x] Public complaint listing and detail view with chronological progress history (`FR-05.7`, `FR-08.1`, `FR-08.2`, `FR-08.5`, `FR-08.6`)
+- [x] Search and filter complaints by category, status, and location (`FR-08.3`, `FR-08.4`)
 
 ### 6. Web Interface (v0.1 Scope) (`NFR-01`)
 - [ ] Public complaint browser, filters, map view, and complaint timeline page

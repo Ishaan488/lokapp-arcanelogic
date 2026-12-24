@@ -14,6 +14,7 @@ We build LOK App iteratively in **5 working versions (`v0.1` → `v0.5`)**. Ever
 4. **[docs/02-auth-and-rbac.md](./docs/02-auth-and-rbac.md)** — Plain-English guide to registration, login, JWT tokens, the 5 RBAC roles, and seeded test accounts.
 5. **[docs/03-issue-reporting-and-storage.md](./docs/03-issue-reporting-and-storage.md)** — Plain-English guide to submitting reports, magic-byte photo security, Local/Cloudinary storage adapters, and automatic department routing.
 6. **[docs/04-lifecycle-assignment-resolution.md](./docs/04-lifecycle-assignment-resolution.md)** — Plain-English guide to department queues, staff assignment history, the 7-stage lifecycle, rejection reasons, resolution proof, and citizen reopen.
+7. **[docs/05-public-transparency-and-search.md](./docs/05-public-transparency-and-search.md)** — Plain-English guide to PII-free public complaint tracking, coordinate rounding, elapsed delay metrics, and PostGIS radius search.
 
 ---
 

@@ -244,3 +244,59 @@ class ReopenComplaintRequest(BaseModel):
                 "Reopen explanation must be at least 10 non-space characters."
             )
         return cleaned
+
+
+# ----------------------------------------------------------------------------
+# Public Transparency DTOs (STRICTLY PII-FREE — FR-08.8, BR-07, NFR-04)
+# ----------------------------------------------------------------------------
+
+
+class PublicComplaintSummaryOut(BaseModel):
+    """Sanitized complaint summary safe for unauthenticated public browsing."""
+
+    id: uuid.UUID
+    tracking_code: str
+    title: str
+    status: ComplaintStatus
+    category: CategoryBriefOut
+    department: DepartmentBriefOut
+    latitude: float
+    longitude: float
+    address_landmark: str | None = None
+    thumbnail_url: str | None = None
+    elapsed_hours: float
+    created_at: datetime
+    updated_at: datetime
+    resolved_at: datetime | None = None
+
+
+class PublicComplaintListOut(BaseModel):
+    """Paginated response wrapper for public complaint search & listing."""
+
+    total: int
+    limit: int
+    offset: int
+    items: list[PublicComplaintSummaryOut]
+
+
+class PublicComplaintDetailOut(BaseModel):
+    """Sanitized complaint detail & timeline with zero citizen/staff PII."""
+
+    id: uuid.UUID
+    tracking_code: str
+    title: str
+    description: str
+    status: ComplaintStatus
+    category: CategoryBriefOut
+    department: DepartmentBriefOut
+    latitude: float
+    longitude: float
+    address_landmark: str | None = None
+    rejection_reason: str | None = None
+    resolution_notes: str | None = None
+    resolved_at: datetime | None = None
+    elapsed_hours: float
+    media_items: list[ComplaintMediaOut]
+    events: list[ComplaintEventPublicOut]
+    created_at: datetime
+    updated_at: datetime
