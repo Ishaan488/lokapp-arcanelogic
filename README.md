@@ -15,6 +15,7 @@ We build LOK App iteratively in **5 working versions (`v0.1` → `v0.5`)**. Ever
 5. **[docs/03-issue-reporting-and-storage.md](./docs/03-issue-reporting-and-storage.md)** — Plain-English guide to submitting reports, magic-byte photo security, Local/Cloudinary storage adapters, and automatic department routing.
 6. **[docs/04-lifecycle-assignment-resolution.md](./docs/04-lifecycle-assignment-resolution.md)** — Plain-English guide to department queues, staff assignment history, the 7-stage lifecycle, rejection reasons, resolution proof, and citizen reopen.
 7. **[docs/05-public-transparency-and-search.md](./docs/05-public-transparency-and-search.md)** — Plain-English guide to PII-free public complaint tracking, coordinate rounding, elapsed delay metrics, and PostGIS radius search.
+8. **[docs/06-web-app-and-running-v0.1.md](./docs/06-web-app-and-running-v0.1.md)** — Plain-English guide to the React web app, starting both servers, and walking through the complete `v0.1` demo flow.
 
 ---
 
@@ -35,7 +36,7 @@ lokapp-arcanelogic/
 │   ├── .env.example         # Template for your database & Cloudinary credentials
 │   └── requirements.txt     # Python packages
 ├── docs/                    # Simple, plain-English documentation for every module we build
-├── web/                     # React + TypeScript + Vite web app (added in v0.1 Step 6)
+├── web/                     # React + TypeScript + Vite + Tailwind + Leaflet web app (v0.1)
 └── LOK_APP_PROGRESS.md      # Live build checklist across v0.1 → v0.5
 ```
 

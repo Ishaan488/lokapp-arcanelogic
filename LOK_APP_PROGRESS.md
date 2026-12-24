@@ -20,7 +20,7 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 
 ## Release Summary
 
-- [ ] **v0.1 — The Core Spine** *(Report-to-Resolution MVP: Backend + Web)*
+- [x] **v0.1 — The Core Spine** *(Report-to-Resolution MVP: Backend + Web)*
 - [ ] **v0.2 — Governance, SLAs, Notifications & Admin Operations**
 - [ ] **v0.3 — Intelligence Layer** *(Duplicate Detection + Assistive AI)*
 - [ ] **v0.4 — Strategic Layer** *(Analytics & Geospatial Hotspots)*
@@ -63,12 +63,12 @@ Check off (`- [x]`) an item **only** when it works end-to-end and has been teste
 - [x] Search and filter complaints by category, status, and location (`FR-08.3`, `FR-08.4`)
 
 ### 6. Web Interface (v0.1 Scope) (`NFR-01`)
-- [ ] Public complaint browser, filters, map view, and complaint timeline page
-- [ ] Citizen auth pages, complaint submission form (photo + GPS/map pin), and "My Complaints" tracking/reopen UI
-- [ ] Staff & Supervisor portal: department queue, staff assignment, status transition controls, rejection modal, and resolution evidence upload
+- [x] Public complaint browser, filters, map view, and complaint timeline page
+- [x] Citizen auth pages, complaint submission form (photo + GPS/map pin), and "My Complaints" tracking/reopen UI
+- [x] Staff & Supervisor portal: department queue, staff assignment, status transition controls, rejection modal, and resolution evidence upload
 
 ### 7. v0.1 Working Verification
-- [ ] End-to-end flow verified: Citizen submits complaint -> routed to department -> supervisor assigns staff -> staff resolves with photo -> citizen & public view timeline with zero PII leaked
+- [x] End-to-end flow verified: Citizen submits complaint -> routed to department -> supervisor assigns staff -> staff resolves with photo -> citizen & public view timeline with zero PII leaked
 
 ---
 
