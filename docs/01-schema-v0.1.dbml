@@ -1,0 +1,221 @@
+// ============================================================================
+// LOK App — v0.1 Database Schema (DBML)
+// How to visualize:
+//   1. Open https://dbdiagram.io/d and paste this file, OR
+//   2. Open this file directly in VS Code / Antigravity with a DBML Viewer extension.
+// ============================================================================
+
+Project lok_app_v01 {
+  database_type: 'PostgreSQL'
+  Note: '''
+    LOK App (v0.1 Core Spine) — Crowdsourced Civic Issue Reporting & Resolution System.
+    PostgreSQL 16 + PostGIS (`GEOGRAPHY(Point, 4326)`).
+    Note: `complaints.tracking_code` uses PostgreSQL sequence `complaint_tracking_seq` (e.g. LOK-2026-00001).
+  '''
+}
+
+// ----------------------------------------------------------------------------
+// Enums
+// ----------------------------------------------------------------------------
+
+Enum user_role_enum {
+  CITIZEN [note: 'Submits civic issue reports, tracks progress, and reopens unresolved issues']
+  MUNICIPAL_STAFF [note: 'Department/field personnel who work on assigned complaints and upload repair proof']
+  DEPARTMENT_SUPERVISOR [note: 'Monitors department queue and assigns/reassigns complaints to staff']
+  MUNICIPAL_ADMIN [note: 'Configures departments, categories, users, and SLA rules']
+  HIGHER_OFFICIAL [note: 'Views city-wide performance and hotspot analytics']
+}
+
+Enum complaint_status_enum {
+  SUBMITTED [note: 'Initial state when citizen files a complaint']
+  UNDER_REVIEW [note: 'Department has opened and is verifying the report']
+  ASSIGNED [note: 'Supervisor assigned complaint to a specific staff member']
+  IN_PROGRESS [note: 'Field/repair work has started']
+  RESOLVED [note: 'Staff uploaded resolution details and repair evidence']
+  REOPENED [note: 'Citizen reopened complaint because issue persists']
+  REJECTED [note: 'Closed as invalid/out-of-scope (requires mandatory rejection_reason)']
+}
+
+Enum media_kind_enum {
+  REPORT_EVIDENCE [note: 'Original problem photo uploaded by citizen']
+  RESOLUTION_EVIDENCE [note: 'Completed repair proof photo uploaded by municipal staff']
+}
+
+Enum complaint_event_type_enum {
+  COMPLAINT_SUBMITTED
+  DEPARTMENT_ROUTED
+  STATUS_CHANGED
+  STAFF_ASSIGNED
+  STAFF_REASSIGNED
+  RESOLUTION_SUBMITTED
+  COMPLAINT_REOPENED
+  COMPLAINT_REJECTED
+}
+
+// ----------------------------------------------------------------------------
+// Tables
+// ----------------------------------------------------------------------------
+
+Table departments {
+  id uuid [pk, note: 'UUID v4 primary key']
+  code varchar(50) [not null, unique, note: 'Short machine code, e.g. SANITATION, ROADS, ELECTRICAL']
+  name varchar(150) [not null, unique, note: 'Display name of municipal department']
+  description text [null]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    code [unique, name: 'ix_departments_code']
+  }
+
+  Note: 'Municipal departments responsible for resolving civic issues.'
+}
+
+Table categories {
+  id uuid [pk]
+  slug varchar(50) [not null, unique, note: 'URL-friendly key, e.g. garbage, potholes, streetlights']
+  name varchar(120) [not null, unique, note: 'Display name shown in Citizen reporting form']
+  description text [null]
+  default_department_id uuid [not null, note: 'Deterministic routing target when citizen selects this category (FR-03.5)']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    slug [unique, name: 'ix_categories_slug']
+    default_department_id [name: 'ix_categories_default_department_id']
+  }
+
+  Note: 'Civic issue categories mapped to their default handling department.'
+}
+
+Table users {
+  id uuid [pk]
+  full_name varchar(150) [not null]
+  email varchar(255) [not null, unique]
+  phone varchar(20) [null, note: 'Private PII — never exposed in public complaint endpoints']
+  password_hash varchar(255) [not null, note: 'bcrypt hash']
+  role user_role_enum [not null, default: 'CITIZEN']
+  department_id uuid [null, note: 'Populated for MUNICIPAL_STAFF and DEPARTMENT_SUPERVISOR; null for citizens']
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    email [unique, name: 'ix_users_email']
+    role [name: 'ix_users_role']
+    department_id [name: 'ix_users_department_id']
+  }
+
+  Note: 'All registered accounts across the 5 RBAC roles. Unauthenticated public visitors do not need rows here.'
+}
+
+Table complaints {
+  id uuid [pk]
+  tracking_code varchar(32) [not null, unique, note: 'Human-readable unique ID (e.g. LOK-2026-00001) from complaint_tracking_seq']
+  citizen_id uuid [not null, note: 'Reporter user ID — stripped from all public DTO responses (BR-07)']
+  title varchar(200) [not null]
+  description text [not null]
+  category_id uuid [not null]
+  department_id uuid [not null, note: 'Currently responsible municipal department']
+  assigned_staff_id uuid [null, note: 'Currently assigned staff member (full history in complaint_assignments)']
+  status complaint_status_enum [not null, default: 'SUBMITTED']
+  location "geography(POINT, 4326)" [not null, note: 'PostGIS WGS84 point for meter-accurate radius, duplicate & hotspot queries']
+  latitude float [not null, note: 'Convenience latitude mirror of location point']
+  longitude float [not null, note: 'Convenience longitude mirror of location point']
+  address_landmark varchar(300) [null, note: 'Human-readable landmark/street description safe for public display']
+  rejection_reason text [null, note: 'Mandatory whenever status transitions to REJECTED (BR-09)']
+  resolution_notes text [null, note: 'Repair summary submitted by staff upon resolution (FR-06.1)']
+  resolved_at timestamptz [null, note: 'Timestamp when complaint reached RESOLVED (FR-06.3)']
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    tracking_code [unique, name: 'ix_complaints_tracking_code']
+    citizen_id [name: 'ix_complaints_citizen_id']
+    category_id [name: 'ix_complaints_category_id']
+    department_id [name: 'ix_complaints_department_id']
+    assigned_staff_id [name: 'ix_complaints_assigned_staff_id']
+    status [name: 'ix_complaints_status']
+    location [type: gist, name: 'idx_complaints_location']
+  }
+
+  Note: 'Central operational record of each reported civic issue.'
+}
+
+Table complaint_media {
+  id uuid [pk]
+  complaint_id uuid [not null]
+  uploaded_by_id uuid [not null]
+  media_kind media_kind_enum [not null, note: 'REPORT_EVIDENCE (citizen) vs RESOLUTION_EVIDENCE (staff)']
+  storage_provider varchar(30) [not null, note: 'local or cloudinary']
+  storage_key varchar(500) [not null, note: 'Relative file path or Cloudinary public_id']
+  file_url varchar(1000) [not null, note: 'Publicly loadable image URL']
+  mime_type varchar(100) [not null]
+  file_size_bytes integer [not null]
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    complaint_id [name: 'ix_complaint_media_complaint_id']
+  }
+
+  Note: 'Supporting photographs attached when reporting an issue or proving resolution.'
+}
+
+Table complaint_assignments {
+  id uuid [pk]
+  complaint_id uuid [not null]
+  assigned_to_id uuid [not null, note: 'Municipal staff member receiving the assignment']
+  assigned_by_id uuid [not null, note: 'Supervisor/authorized user who made the assignment']
+  note text [null, note: 'Optional instructions or reason for reassignment']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    complaint_id [name: 'ix_complaint_assignments_complaint_id']
+    assigned_to_id [name: 'ix_complaint_assignments_assigned_to_id']
+  }
+
+  Note: 'Append-only trace of every staff assignment and reassignment (FR-04.4, BR-05).'
+}
+
+Table complaint_events {
+  id uuid [pk]
+  complaint_id uuid [not null]
+  actor_id uuid [null, note: 'User who triggered this lifecycle event']
+  event_type complaint_event_type_enum [not null]
+  from_status complaint_status_enum [null]
+  to_status complaint_status_enum [null]
+  comment text [null, note: 'Timeline message, rejection explanation, resolution note, or reopen reason']
+  is_public boolean [not null, default: true, note: 'Controls whether event appears on public complaint timeline']
+  created_at timestamptz [not null, default: `now()`]
+
+  indexes {
+    complaint_id [name: 'ix_complaint_events_complaint_id']
+    created_at [name: 'ix_complaint_events_created_at']
+  }
+
+  Note: 'Append-only immutable audit & chronological status history written transactionally on every update.'
+}
+
+// ----------------------------------------------------------------------------
+// Foreign Key Relationships
+// ----------------------------------------------------------------------------
+
+Ref: categories.default_department_id > departments.id [delete: restrict]
+Ref: users.department_id > departments.id [delete: set null]
+
+Ref: complaints.citizen_id > users.id [delete: restrict]
+Ref: complaints.category_id > categories.id [delete: restrict]
+Ref: complaints.department_id > departments.id [delete: restrict]
+Ref: complaints.assigned_staff_id > users.id [delete: set null]
+
+Ref: complaint_media.complaint_id > complaints.id [delete: cascade]
+Ref: complaint_media.uploaded_by_id > users.id [delete: restrict]
+
+Ref: complaint_assignments.complaint_id > complaints.id [delete: cascade]
+Ref: complaint_assignments.assigned_to_id > users.id [delete: restrict]
+Ref: complaint_assignments.assigned_by_id > users.id [delete: restrict]
+
+Ref: complaint_events.complaint_id > complaints.id [delete: cascade]
+Ref: complaint_events.actor_id > users.id [delete: set null]

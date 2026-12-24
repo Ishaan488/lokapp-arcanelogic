@@ -1,48 +1,46 @@
-# LokApp - Arcanelogic
+# LOK App — Crowdsourced Civic Issue Reporting & Resolution System
 
-This repository is a monorepo containing both the frontend and backend of the LokApp project.
+LOK App connects citizens with municipal departments so local civic problems (such as uncollected garbage, potholes, and broken streetlights) can be reported with photos and GPS pins, routed to the right team, tracked transparently, and resolved with proof.
 
-## Project Structure
+---
 
-- `client/`: Next.js frontend application.
-- `server/`: Express.js backend application.
-- `.env`: Shared environment variables (used by both client and server).
+## Where to Start Reading
 
-## Getting Started
+We build LOK App iteratively in **5 working versions (`v0.1` → `v0.5`)**. Every piece of the system is documented in simple words as it is built:
 
-### Prerequisites
+1. **[LOK_APP_PROGRESS.md](./LOK_APP_PROGRESS.md)** — Our live checklist of what is planned, what is currently being built, and what is verified working.
+2. **[docs/01-architecture-and-database.md](./docs/01-architecture-and-database.md)** — Plain-English explanation of the project folder structure, database tables, PostGIS location storage, and the 7-stage complaint lifecycle.
+3. **[docs/01-schema-v0.1.dbml](./docs/01-schema-v0.1.dbml)** — Interactive DBML schema file you can open in [dbdiagram.io](https://dbdiagram.io/d) or a VS Code DBML extension to visualize all tables and relationships.
 
-- Node.js (v18 or higher)
-- npm
+---
 
-### Installation
+## Repository Layout
 
-Install dependencies for both projects from the root:
-
-```bash
-npm install
+```text
+lokapp-arcanelogic/
+├── backend/                 # Python + FastAPI REST API (serves both Web & future Android app)
+│   ├── alembic/             # Database migrations (version-controlled table changes)
+│   ├── app/
+│   │   ├── api/             # REST API route handlers
+│   │   ├── core/            # App settings, environment config, security helpers
+│   │   ├── db/              # Database connection & SQLAlchemy base setup
+│   │   ├── models/          # PostgreSQL + PostGIS table definitions
+│   │   ├── schemas/         # Pydantic request/response DTOs (strips private data for public views)
+│   │   └── services/        # Core business rules (state machine, storage adapters, routing)
+│   ├── scripts/             # Utility scripts (e.g., seeding initial departments, categories & test users)
+│   ├── .env.example         # Template for your database & Cloudinary credentials
+│   └── requirements.txt     # Python packages
+├── docs/                    # Simple, plain-English documentation for every module we build
+├── web/                     # React + TypeScript + Vite web app (added in v0.1 Step 6)
+└── LOK_APP_PROGRESS.md      # Live build checklist across v0.1 → v0.5
 ```
 
-### Development
+---
 
-You can run both the frontend and backend concurrently from the root:
+## Tech Stack Overview
 
-```bash
-npm run dev
-```
-
-Alternatively, you can run them individually:
-
-- **Frontend only**: `npm run dev:client`
-- **Backend only**: `npm run dev:server`
-
-## Scripts
-
-Available scripts in the root `package.json`:
-
-- `npm run dev`: Start both client and server in development mode.
-- `npm run dev:client`: Start Next.js development server.
-- `npm run dev:server`: Start Express development server with watchers.
-- `npm run build`: Build both client and server.
-- `npm run build:client`: Build the Next.js application.
-- `npm run build:server`: Transpile the backend code.
+- **Backend:** Python, FastAPI, SQLAlchemy 2.0, GeoAlchemy2, Alembic, Pydantic v2
+- **Database:** Managed PostgreSQL + PostGIS (Neon or Supabase)
+- **Web App:** React, TypeScript, Vite, Tailwind CSS, Leaflet + OpenStreetMap
+- **Image Storage:** Storage Adapter (`local` folder during offline dev, or `Cloudinary` via `.env`)
+- **Android App (`v0.5`):** React Native (Expo) consuming the exact same FastAPI endpoints
