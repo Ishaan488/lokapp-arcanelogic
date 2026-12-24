@@ -13,6 +13,7 @@ We build LOK App iteratively in **5 working versions (`v0.1` → `v0.5`)**. Ever
 3. **[docs/01-schema-v0.1.dbml](./docs/01-schema-v0.1.dbml)** — Interactive DBML schema file you can open in [dbdiagram.io](https://dbdiagram.io/d) or a VS Code DBML extension to visualize all tables and relationships.
 4. **[docs/02-auth-and-rbac.md](./docs/02-auth-and-rbac.md)** — Plain-English guide to registration, login, JWT tokens, the 5 RBAC roles, and seeded test accounts.
 5. **[docs/03-issue-reporting-and-storage.md](./docs/03-issue-reporting-and-storage.md)** — Plain-English guide to submitting reports, magic-byte photo security, Local/Cloudinary storage adapters, and automatic department routing.
+6. **[docs/04-lifecycle-assignment-resolution.md](./docs/04-lifecycle-assignment-resolution.md)** — Plain-English guide to department queues, staff assignment history, the 7-stage lifecycle, rejection reasons, resolution proof, and citizen reopen.
 
 ---
 

@@ -14,7 +14,11 @@ from app.api.deps import require_roles
 from app.db.session import get_db
 from app.models.enums import ComplaintStatus, UserRole
 from app.models.user import User
-from app.schemas.complaint import CitizenComplaintDetailOut, CitizenComplaintSummaryOut
+from app.schemas.complaint import (
+    CitizenComplaintDetailOut,
+    CitizenComplaintSummaryOut,
+    ReopenComplaintRequest,
+)
 from app.services.complaints import (
     get_citizen_complaint_for_owner,
     list_citizen_complaints,
@@ -22,6 +26,7 @@ from app.services.complaints import (
     to_citizen_detail_dto,
     to_citizen_summary_dto,
 )
+from app.services.lifecycle import reopen_citizen_complaint
 from app.services.storage import BaseStorageAdapter, get_storage_adapter
 
 router = APIRouter(prefix="/complaints", tags=["Complaints"])
@@ -92,5 +97,25 @@ def get_my_complaint_detail(
         db=db,
         citizen_id=current_user.id,
         identifier=identifier,
+    )
+    return to_citizen_detail_dto(complaint)
+
+
+@router.post(
+    "/mine/{identifier}/reopen",
+    response_model=CitizenComplaintDetailOut,
+    summary="Reopen a RESOLVED complaint if the issue persists (Citizen owner only, FR-05.9, FR-06.5)",
+)
+def reopen_my_complaint(
+    identifier: str,
+    payload: ReopenComplaintRequest,
+    current_user: Annotated[User, Depends(require_roles(UserRole.CITIZEN))],
+    db: Annotated[Session, Depends(get_db)],
+) -> CitizenComplaintDetailOut:
+    complaint = reopen_citizen_complaint(
+        db=db,
+        citizen=current_user,
+        identifier=identifier,
+        reason=payload.reason,
     )
     return to_citizen_detail_dto(complaint)

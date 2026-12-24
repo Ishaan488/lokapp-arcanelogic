@@ -207,6 +207,7 @@ class ComplaintAssignment(Base):
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
+        default=func.clock_timestamp(),
         server_default=func.now(),
         nullable=False,
     )
@@ -253,6 +254,7 @@ class ComplaintEvent(Base):
     is_public: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
+        default=func.clock_timestamp(),
         server_default=func.now(),
         index=True,
         nullable=False,
